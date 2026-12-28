@@ -12,6 +12,7 @@ import {
   LovelaceCard,
   LovelaceCardEditor,
 } from "../../ha";
+import { loadTranslations } from "../../localize";
 import "../../shared/shape-icon";
 import "../../shared/state-info";
 import "../../shared/state-item";
@@ -33,7 +34,7 @@ type TemplateKey = (typeof TEMPLATE_KEYS)[number];
 @customElement(TITLE_CARD_NAME)
 export class TitleCard extends MushroomBaseElement implements LovelaceCard {
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./title-card-editor");
+    await Promise.all([import("./title-card-editor"), loadTranslations()]);
     return document.createElement(TITLE_CARD_EDITOR_NAME) as LovelaceCardEditor;
   }
 

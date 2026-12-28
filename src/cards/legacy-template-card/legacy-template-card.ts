@@ -15,6 +15,7 @@ import {
   LovelaceGridOptions,
   LovelaceLayoutOptions,
 } from "../../ha";
+import { loadTranslations } from "../../localize";
 import "../../shared/shape-icon";
 import "../../shared/state-info";
 import "../../shared/state-item";
@@ -48,7 +49,10 @@ export class LegacyTemplateCard
   implements LovelaceCard
 {
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./legacy-template-card-editor");
+    await Promise.all([
+      import("./legacy-template-card-editor"),
+      loadTranslations(),
+    ]);
     return document.createElement(
       LEGACY_TEMPLATE_CARD_EDITOR_NAME
     ) as LovelaceCardEditor;

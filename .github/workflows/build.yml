@@ -16,3 +16,5 @@ jobs:
               run: npx tsc --noEmit
             - name: Build
               run: npm run build
+            - name: Build split
+              run: npm run build:split
