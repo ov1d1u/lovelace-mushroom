@@ -30,11 +30,16 @@ export function makeHass() {
     connection: {
       connected: true,
       haVersion: "2026.10.0",
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
       subscribeEvents: vi.fn(async () => () => {}),
       subscribeMessage: vi.fn(async () => () => {}),
-      sendMessagePromise: vi.fn(async (message: { type: string }) =>
-        message.type === "repairs/list_issues" ? { issues: [] } : []
-      ),
+      sendMessagePromise: vi.fn(async (message: { type: string }) => {
+        if (message.type === "repairs/list_issues") return { issues: [] };
+        if (message.type === "config/label_registry/list")
+          return [{ label_id: "test_label", name: "Test label" }];
+        return [];
+      }),
     },
     callWS: vi.fn(async (message: { type: string }) =>
       message.type === "repairs/list_issues" ? { issues: [] } : []

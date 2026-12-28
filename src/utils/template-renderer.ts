@@ -1,4 +1,4 @@
-import { renderTemplate } from "ha-nunjucks";
+import { REGISTRY_UPDATED, renderTemplate } from "ha-nunjucks";
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 import type { HomeAssistant } from "../ha";
 import { isTemplate } from "../ha/common/string/has-template";
@@ -33,14 +33,21 @@ export class TemplateRenderer<
 
   public hostConnected(): void {
     this._connected = true;
-    this._refresh = true;
-    this._host.requestUpdate();
+    window.addEventListener(REGISTRY_UPDATED, this._forceRefresh);
+    this._forceRefresh();
   }
 
   public hostDisconnected(): void {
     this._connected = false;
+    window.removeEventListener(REGISTRY_UPDATED, this._forceRefresh);
     this._stopTimer();
   }
+
+  // Labels, integrations and issues load after the first template using them.
+  private _forceRefresh = (): void => {
+    this._refresh = true;
+    this._host.requestUpdate();
+  };
 
   public isTemplate(key: Key): boolean {
     const value = this._getConfig()?.[key as keyof Config];
@@ -138,8 +145,7 @@ export class TemplateRenderer<
     this._timer = setTimeout(
       () => {
         this._timer = undefined;
-        this._refresh = true;
-        this._host.requestUpdate();
+        this._forceRefresh();
       },
       60000 - (Date.now() % 60000)
     );

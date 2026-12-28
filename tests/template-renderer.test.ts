@@ -1,3 +1,4 @@
+import { REGISTRY_UPDATED } from "ha-nunjucks";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { HomeAssistant } from "../src/ha";
 import { TemplateRenderer } from "../src/utils/template-renderer";
@@ -157,6 +158,22 @@ describe("frontend templates", () => {
     expect(f.renderer.getValue("primary")).toBe("14");
     f.setConfig({ entity: "sensor.other", primary: "{{ entity }}" });
     expect(f.renderer.getValue("primary")).toBe("sensor.other");
+  });
+  it("loads labels on first use and refreshes filtered results", async () => {
+    const f = fixture({
+      entity_id: [],
+      primary: "{{ label_name('test_label') }}",
+    });
+    expect(f.renderer.getValue("primary")).toBe("");
+    f.host.requestUpdate.mockClear();
+    await vi.waitFor(() => expect(f.host.requestUpdate).toHaveBeenCalled());
+    f.renderer.hostUpdate();
+    expect(f.renderer.getValue("primary")).toBe("Test label");
+
+    f.renderer.hostDisconnected();
+    f.host.requestUpdate.mockClear();
+    window.dispatchEvent(new Event(REGISTRY_UPDATED));
+    expect(f.host.requestUpdate).not.toHaveBeenCalled();
   });
   it("refreshes at minute boundaries independently of filters and cleans up on disconnect", () => {
     vi.useFakeTimers();
